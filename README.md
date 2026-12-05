@@ -47,6 +47,8 @@ medicare-system/
     └── ci.yml                 # GitHub Actions CI/CD Pipeline (Flake8 + PyTest)
 ```
 
+For detailed UML diagrams, ERD, SRS, and security threat modeling, refer to the documentation in the docs/ directory.
+
 ### Applied Design Patterns (`medicare/patterns.py`)
 
 - **Factory Pattern (`AppointmentFactory`):** Dynamically instantiates visit specifications (`Regular`: 30m / 1.0x, `FollowUp`: 15m / 0.5x, `Emergency`: 45m / 1.5x).
@@ -106,6 +108,6 @@ pytest -v
 
 ---
 
-##  License
+## License
 
 Copyright (c) 2026 **AhmedGodaWa**. Licensed under the [MIT License](LICENSE).
