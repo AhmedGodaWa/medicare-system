@@ -1,23 +1,107 @@
-# MediCare — Healthcare Appointment & Management System
+# 🏥 MediCare — Healthcare Appointment & Management System
 
-**Course:** CSE232 / CSE242 — Advanced Software Engineering  
-**Student:** Ahmed Mohamed Goda (`2023030103`)
+![MediCare CI Pipeline](https://github.com/AhmedGodaWa/medicare-system/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
+![Flask](https://img.shields.io/badge/Framework-Flask-green)
+![SQLite](https://img.shields.io/badge/Database-SQLite3-lightgrey)
 
-## Architecture & Design Patterns
-- **Layered Architecture:** Presentation (`medicare/templates`), Controller (`app.py`), Service (`medicare/services.py`), Repository (`medicare/repositories.py`), Database (`medicare/database.py`).
-- **Factory Pattern:** `AppointmentFactory` creates `Regular`, `Emergency`, and `FollowUp` visit specifications.
-- **Strategy Pattern:** `BillingContext` applies `StandardBilling`, `InsuranceBilling`, or `FreeFollowUpBilling`.
-- **Observer Pattern:** `AppointmentEventSubject` triggers automated user notifications on booking, completion, or cancellation.
-- **Repository Pattern:** Isolates SQLite parameterized queries from business logic.
+A lightweight, layered web application for managing clinic appointments, doctor schedules, patient medical histories, and role-based clinic administration.
 
-## Run Locally
+---
+
+## Key Features & Role-Based Workflows
+
+1. **Patient Portal:**
+   - Register and sign in securely with hashed credentials.
+   - Browse active doctors by specialty and base consultation fee.
+   - Book appointments with customizable **Visit Types** (`Regular`, `FollowUp`, `Emergency`) and **Billing Strategies** (`Standard`, `Insurance`, `Free Follow-Up`).
+   - **Automated Conflict Prevention:** Prevents double-booking the same doctor at an occupied date and time slot.
+   - View appointment statuses, doctor diagnoses, and cancel upcoming bookings.
+2. **Doctor Portal:**
+   - View scheduled patient consultations.
+   - Mark appointments as `Completed` and attach clinical diagnosis notes.
+   - Receive real-time in-app notifications upon new bookings or cancellations.
+3. **Admin Dashboard:**
+   - Onboard new doctors with specialties and base consultation rates.
+   - Manage user accounts and toggle active/suspended access (RBAC).
+   - Monitor all clinic appointments across doctors and patients.
+
+---
+
+## System Architecture & Design Patterns
+
+The codebase follows a **4-Tier Layered Architecture** enforcing **SOLID Principles** and separation of concerns:
+
+```text
+medicare-system/
+├── app.py                     # Presentation & Controller Layer (Routes + RBAC Decorators)
+├── medicare/
+│   ├── services.py            # Business Logic Layer (Validation, Conflict Rules, Orchestration)
+│   ├── patterns.py            # Design Patterns (Factory, Strategy, Observer)
+│   ├── repositories.py        # Data Access Layer (Repository Pattern + Parameterized SQL)
+│   ├── database.py            # SQLite Connection, Foreign Key Enforcement & Seed Data
+│   └── templates/             # Jinja2 + Bootstrap 5 UI Templates
+├── tests/
+│   └── test_medicare.py       # Automated Unit & Integration Tests (PyTest)
+└── .github/workflows/
+    └── ci.yml                 # GitHub Actions CI/CD Pipeline (Flake8 + PyTest)
+```
+
+### Applied Design Patterns (`medicare/patterns.py`)
+
+- **Factory Pattern (`AppointmentFactory`):** Dynamically instantiates visit specifications (`Regular`: 30m / 1.0x, `FollowUp`: 15m / 0.5x, `Emergency`: 45m / 1.5x).
+- **Strategy Pattern (`BillingContext`):** Decouples fee calculation algorithms (`StandardBilling`, `InsuranceBilling` with 30% discount, `FreeFollowUpBilling`).
+- **Observer Pattern (`AppointmentEventSubject`):** Triggers automated database notifications to patients and doctors whenever appointments are booked, completed, or cancelled.
+- **Repository Pattern (`UserRepository`, `AppointmentRepository`, `NotificationRepository`):** Isolates SQL queries from business logic for clean unit testing.
+
+---
+
+## Security Measures
+
+- **Password Hashing:** Credentials are hashed using Werkzeug PBKDF2-SHA256 (`generate_password_hash` / `check_password_hash`).
+- **SQL Injection Prevention:** All database queries use parameterized placeholders (`?`).
+- **Role-Based Access Control (RBAC):** Custom `@role_required` decorators protect all admin, doctor, and patient endpoints.
+- **IDOR Protection:** Ownership checks ensure patients can only cancel their own appointments and doctors can only complete consultations assigned to them.
+
+---
+
+## Getting Started
+
+### 1. Clone & Setup Virtual Environment
+
+```bash
+git clone [https://github.com/AhmedGodaWa/medicare-system.git](https://github.com/AhmedGodaWa/medicare-system.git)
+cd medicare-system
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Run the Application
+
 ```bash
 python app.py
 ```
-Open `http://127.0.0.1:5000` (Demo password for all accounts: `123456`).
 
-## Run Tests & Linter
+Open `http://127.0.0.1:5000` in your browser.
+
+### Pre-Seeded Demo Accounts (Password: `123456`)
+
+| Role        | Email                  | Password |
+| :---------- | :--------------------- | :------- |
+| **Admin**   | `admin@medicare.com`   | `123456` |
+| **Doctor**  | `sara@medicare.com`    | `123456` |
+| **Patient** | `patient@medicare.com` | `123456` |
+
+---
+
+## Automated Testing & CI/CD
+
+Run static code analysis and automated test suites locally:
+
 ```bash
-pytest -v
 flake8 medicare app.py tests --max-line-length=120
+pytest -v
 ```
+
+Every push to `main` or `master` automatically triggers the **GitHub Actions CI Pipeline** (`.github/workflows/ci.yml`) to verify code quality and test coverage.
