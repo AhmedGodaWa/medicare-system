@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Add New Doctor</div>
+      <div class="card-body">
+        <form method="POST" action="/admin/add-doctor">
+          <div class="mb-2"><input type="text" name="name" class="form-control" placeholder="Dr. Name" required></div>
+          <div class="mb-2"><input type="email" name="email" class="form-control" placeholder="Email" required></div>
+          <div class="mb-2"><input type="password" name="password" class="form-control" placeholder="Password" required></div>
+          <div class="mb-2"><input type="text" name="specialty" class="form-control" placeholder="Specialty (e.g. Neurology)" required></div>
+          <div class="mb-3"><input type="number" name="base_fee" class="form-control" placeholder="Base Fee ($)" value="250" required></div>
+          <button class="btn btn-primary w-100">Add Doctor</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-bold">System Users (RBAC Management)</div>
+      <table class="table table-sm mb-0 small">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Specialty / Fee</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge bg-info text-dark">{{ u.role }}</span></td>
+            <td>{{ u.specialty }} {% if u.role=='doctor' %}(${{ u.base_fee }}){% endif %}</td>
+            <td>{{ 'Active' if u.is_active else 'Suspended' }}</td>
+            <td>
+              {% if u.role != 'admin' %}
+              <form method="POST" action="/admin/toggle/{{ u.id }}">
+                <button class="btn btn-sm btn-outline-secondary">Toggle</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">All Appointments ({{ appointments|length }})</div>
+      <table class="table table-sm mb-0 small">
+        <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Type</th><th>Fee</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td>#{{ a.id }}</td><td>{{ a.patient_name }}</td><td>{{ a.doctor_name }}</td>
+            <td>{{ a.date }} {{ a.time_slot }}</td><td>{{ a.visit_type }}</td><td>${{ a.final_fee }}</td><td>{{ a.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

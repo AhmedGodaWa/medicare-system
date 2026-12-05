@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Book New Appointment</div>
+      <div class="card-body">
+        <form method="POST" action="/book">
+          <div class="mb-2">
+            <label class="form-label">Doctor</label>
+            <select name="doctor_id" class="form-select" required>
+              {% for d in doctors %}
+                <option value="{{ d.id }}">{{ d.name }} — {{ d.specialty }} (${{ d.base_fee }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control" required value="2026-12-12">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Time Slot</label>
+            <select name="time_slot" class="form-select">
+              <option>09:00 AM</option>
+              <option>10:00 AM</option>
+              <option>11:00 AM</option>
+              <option>01:00 PM</option>
+              <option>02:00 PM</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Visit Type (Factory Pattern)</label>
+            <select name="visit_type" class="form-select">
+              <option value="Regular">Regular (30 mins, 1.0x)</option>
+              <option value="FollowUp">Follow-Up (15 mins, 0.5x)</option>
+              <option value="Emergency">Emergency (45 mins, 1.5x)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Billing Strategy (Strategy Pattern)</label>
+            <select name="billing_type" class="form-select">
+              <option value="standard">Standard Fee</option>
+              <option value="insurance">Insurance (30% Discount)</option>
+              <option value="free_followup">Free Follow-Up Coverage</option>
+            </select>
+          </div>
+          <button class="btn btn-primary w-100">Confirm Booking</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-header bg-white fw-bold">Notifications (Observer Pattern)</div>
+      <ul class="list-group list-group-flush small">
+        {% for n in notifications %}
+          <li class="list-group-item">{{ n.message }}</li>
+        {% else %}
+          <li class="list-group-item text-muted">No notifications yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">My Appointments & Medical History</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead>
+            <tr><th>Doctor</th><th>Date/Time</th><th>Type</th><th>Fee</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for a in appointments %}
+            <tr>
+              <td>{{ a.doctor_name }}<br><span class="text-muted">{{ a.specialty }}</span></td>
+              <td>{{ a.date }}<br>{{ a.time_slot }} ({{ a.duration_mins }}m)</td>
+              <td>{{ a.visit_type }}<br><span class="badge bg-secondary">{{ a.billing_type }}</span></td>
+              <td>${{ a.final_fee }}</td>
+              <td>
+                <span class="badge bg-{{ 'success' if a.status=='Completed' else ('danger' if a.status=='Cancelled' else 'warning text-dark') }}">
+                  {{ a.status }}
+                </span>
+                {% if a.diagnosis %}<div class="text-muted mt-1">Dx: {{ a.diagnosis }}</div>{% endif %}
+              </td>
+              <td>
+                {% if a.status == 'Scheduled' %}
+                  <form method="POST" action="/cancel/{{ a.id }}">
+                    <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

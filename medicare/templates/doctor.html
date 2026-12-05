@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Doctor Schedule & Consultations</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead>
+            <tr><th>Patient</th><th>Date/Time</th><th>Visit Type</th><th>Status</th><th>Complete / Diagnosis</th></tr>
+          </thead>
+          <tbody>
+            {% for a in appointments %}
+            <tr>
+              <td>{{ a.patient_name }}</td>
+              <td>{{ a.date }} — {{ a.time_slot }}</td>
+              <td>{{ a.visit_type }} (${{ a.final_fee }})</td>
+              <td>
+                <span class="badge bg-{{ 'success' if a.status=='Completed' else ('danger' if a.status=='Cancelled' else 'warning text-dark') }}">
+                  {{ a.status }}
+                </span>
+              </td>
+              <td>
+                {% if a.status == 'Scheduled' %}
+                  <form method="POST" action="/complete/{{ a.id }}" class="d-flex gap-1">
+                    <input type="text" name="diagnosis" class="form-control form-control-sm" placeholder="Diagnosis notes" required>
+                    <button class="btn btn-sm btn-success">Complete</button>
+                  </form>
+                {% else %}
+                  <span class="text-muted">{{ a.diagnosis or '-' }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Notifications</div>
+      <ul class="list-group list-group-flush small">
+        {% for n in notifications %}
+          <li class="list-group-item">{{ n.message }}</li>
+        {% else %}
+          <li class="list-group-item text-muted">No alerts.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
