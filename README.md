@@ -9,6 +9,26 @@ A lightweight, layered web application for managing clinic appointments, doctor 
 
 ---
 
+## 🎥 Live Walkthrough Demos
+
+### 1. Patient Portal Walkthrough (`patient_demo.mp4`)
+*Demonstrates patient registration/login, doctor browsing, appointment booking using Factory & Strategy patterns, automated conflict prevention, and real-time notifications.*
+
+
+
+https://github.com/user-attachments/assets/b5cbdf4d-91f2-47ae-9eae-64a46c4fd5ff
+
+
+### 2. Doctor Portal Walkthrough (`doctor_demo.mp4`)
+*Demonstrates viewing scheduled consultations, completing appointments with clinical diagnosis notes, and triggering observer notifications.*
+
+
+
+https://github.com/user-attachments/assets/567bcac6-890d-4634-b4c6-952663eb5757
+
+
+---
+
 ## Key Features & Role-Based Workflows
 
 1. **Patient Portal:**
@@ -47,7 +67,7 @@ medicare-system/
     └── ci.yml                 # GitHub Actions CI/CD Pipeline (Flake8 + PyTest)
 ```
 
-For detailed UML diagrams, ERD, SRS, and security threat modeling, refer to the documentation in the docs/ directory.
+For detailed UML diagrams, ERD, SRS, and security threat modeling, refer to the documentation in the `docs/` directory.
 
 ### Applied Design Patterns (`medicare/patterns.py`)
 
