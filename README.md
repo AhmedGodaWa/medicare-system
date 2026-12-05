@@ -104,4 +104,8 @@ flake8 medicare app.py tests --max-line-length=120
 pytest -v
 ```
 
-Every push to `main` or `master` automatically triggers the **GitHub Actions CI Pipeline** (`.github/workflows/ci.yml`) to verify code quality and test coverage.
+---
+
+##  License
+
+Copyright (c) 2026 **AhmedGodaWa**. Licensed under the [MIT License](LICENSE).
